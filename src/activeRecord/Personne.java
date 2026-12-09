@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 
 /**
@@ -126,6 +127,49 @@ public class Personne {
             }
         }
         return personnes;
+    }
+
+    /**
+     * cree la table Personne dans la base de donnees courante si elle n'existe pas
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static void createTable() throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String createString = "CREATE TABLE IF NOT EXISTS Personne ("
+                + "id INT(11) NOT NULL AUTO_INCREMENT, "
+                + "nom VARCHAR(40) NOT NULL, "
+                + "prenom VARCHAR(40) NOT NULL, "
+                + "PRIMARY KEY (id)"
+                + ") ENGINE=InnoDB;";
+
+        //Action
+        try (Statement stmt = connect.createStatement()) {
+            stmt.executeUpdate(createString);
+        }
+    }
+
+    /**
+     * supprime la table Personne de la base de données courante si elle existe
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static void deleteTable() throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //action
+        try (Statement stmt = connect.createStatement()) {
+            stmt.executeUpdate("SET FOREIGN_KEY_CHECKS = 0;");
+            try {
+                stmt.executeUpdate("DROP TABLE IF EXISTS Personne;");
+            } finally {
+                stmt.executeUpdate("SET FOREIGN_KEY_CHECKS = 1;");
+            }
+        }
     }
 
     //Methode et getteur
