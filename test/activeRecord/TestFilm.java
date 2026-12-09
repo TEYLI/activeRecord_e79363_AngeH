@@ -2,6 +2,7 @@ package activeRecord;
 
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -254,5 +255,68 @@ public class TestFilm {
         //Action & Assert
         assertThrows(RealisateurAbsentException.class, f::save,
                 "update() via save() doit lever RealisateurAbsentException lorsque id_real vaut -1");
+    }
+
+    /**
+     * Vérifie que findByRealisateur() retourne bien tous les films d'un réalisateur existant
+     */
+    @Test
+    public void testFindByRealisateurExistant() throws SQLException {
+        //Init
+        Personne spielberg = Personne.findById(1);
+        assertNotNull(spielberg);
+
+        //Action
+        ArrayList<Film> filmsSpielberg = Film.findByRealisateur(spielberg);
+
+        //Asserts
+        assertNotNull(filmsSpielberg);
+        assertEquals(2, filmsSpielberg.size(), "Spielberg doit avoir 2 films");
+        assertEquals(1, filmsSpielberg.get(0).getId());
+        assertEquals("Arche perdue", filmsSpielberg.get(0).getTitre());
+        assertEquals(3, filmsSpielberg.get(1).getId());
+        assertEquals("Temple Maudit", filmsSpielberg.get(1).getTitre());
+
+        //Init
+        Personne kubrick = Personne.findById(3);
+        assertNotNull(kubrick);
+
+        //Action
+        ArrayList<Film> filmsKubrick = Film.findByRealisateur(kubrick);
+
+        //Asserts
+        assertEquals(1, filmsKubrick.size(), "Kubrick doit avoir 1 film");
+        assertEquals(7, filmsKubrick.get(0).getId());
+        assertEquals("Orange Mecanique", filmsKubrick.get(0).getTitre());
+    }
+
+    /**
+     * Vérif que findByRealisateur() retourne une liste vide pour un réalisateur sans film
+     */
+    @Test
+    public void testFindByRealisateurSansFilm() throws SQLException {
+        Personne nolan = new Personne("Nolan", "Christopher");
+        nolan.save();
+
+        ArrayList<Film> films = Film.findByRealisateur(nolan);
+
+        assertNotNull(films);
+        assertTrue(films.isEmpty(), "Un réalisateur sans film doit retourner une liste vide");
+    }
+
+    /**
+     * Vérifie que findByRealisateur() retourne une liste vide pour une personne hors base ou null.
+     */
+    @Test
+    public void testFindByRealisateurHorsBaseOuNull() throws SQLException {
+        Personne horsBase = new Personne("Inconnu", "Test");
+
+        ArrayList<Film> filmsHorsBase = Film.findByRealisateur(horsBase);
+        assertNotNull(filmsHorsBase);
+        assertTrue(filmsHorsBase.isEmpty());
+
+        ArrayList<Film> filmsNull = Film.findByRealisateur(null);
+        assertNotNull(filmsNull);
+        assertTrue(filmsNull.isEmpty());
     }
 }

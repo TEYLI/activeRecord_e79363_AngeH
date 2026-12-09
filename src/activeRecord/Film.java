@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 
 /**
  * Classe représentant un film
@@ -88,6 +89,39 @@ public class Film {
             return null;
         }
         return Personne.findById(this.id_real);
+    }
+
+    /**
+     * Retourne la liste de tous les films réalisés par la personne passée en parametre
+     *
+     * @param p le réalisateur recherche
+     * @return la liste des films réalisés par p (vide si aucun ou si p n'est pas en base)
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static ArrayList<Film> findByRealisateur(Personne p) throws SQLException {
+        //Init
+        ArrayList<Film> films = new ArrayList<>();
+        if (p == null || p.getId() == -1) {
+            return films;
+        }
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "SELECT * FROM Film WHERE id_rea = ?;";
+
+        //Action
+        try (PreparedStatement prep = connect.prepareStatement(sql)) {
+            prep.setInt(1, p.getId());
+            try (ResultSet rs = prep.executeQuery()) {
+                while (rs.next()) {
+                    int idRes = rs.getInt("id");
+                    String titreRes = rs.getString("titre");
+                    int idRealRes = rs.getInt("id_rea");
+                    films.add(new Film(idRes, titreRes, idRealRes));
+                }
+            }
+        }
+        return films;
     }
 
     /**
