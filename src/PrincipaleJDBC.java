@@ -1,3 +1,4 @@
+import activeRecord.DBConnection;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -18,8 +19,6 @@ public class PrincipaleJDBC {
         String serverName = "127.0.0.1";
         String portNumber = "3306";
         String tableName = "personne";
-
-        // il faut une base nommee testPersonne !
         String dbName = "testpersonne";
 
         try {
@@ -33,7 +32,7 @@ public class PrincipaleJDBC {
             String urlDB = "jdbc:mysql://" + serverName + ":";
             urlDB += portNumber + "/" + dbName;
             System.out.println(urlDB);
-            Connection connect = DriverManager.getConnection(urlDB, connectionProps);
+            Connection connect = DBConnection.getConnection();
             //Connection connect = DriverManager.getConnection("jdbc:mysql://db4free.net/testpersonne","scruzlara", "root2014");
             // creation de la table Personne
             String createString = "CREATE TABLE Personne ( "
@@ -105,7 +104,7 @@ public class PrincipaleJDBC {
                 System.out.println("-> (" + id + ") " + nom + ", " + prenom);
             }
 
-            // met � jour personne 2
+            // met  jour personne 2
             String SQLprep = "update Personne set nom=?, prenom=? where id=?;";
             prep1 = connect.prepareStatement(SQLprep);
             prep1.setString(1, "R_i_d_l_e_y");
