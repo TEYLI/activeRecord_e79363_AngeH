@@ -21,11 +21,29 @@ public class DBConnection {
     private static DBConnection instance;
 
     /**
-     * Constructeur privé qui initialise la connexion JDBC.
+     * Constructeur privé du Singleton.
+     */
+    private DBConnection() {
+    }
+
+    /**
+     * Retourne l'instance unique
+     *
+     * @return l'instance unique du gestionnaire de connexion
+     */
+    private static synchronized DBConnection getInstance() {
+        if (instance == null) {
+            instance = new DBConnection();
+        }
+        return instance;
+    }
+
+    /**
+     * Ouvre une nouvelle connexion JDBC avec les paramètres courant
      *
      * @throws SQLException en cas d'erreur de connexion à la base
      */
-    private DBConnection() throws SQLException {
+    private void openConnection() throws SQLException {
         Properties connectionProps = new Properties();
         connectionProps.put("user", userName);
         connectionProps.put("password", password);
@@ -34,15 +52,28 @@ public class DBConnection {
     }
 
     /**
-     * Retourne l'instance unique de {@link Connection} (la crée si nécessaire).
+     * Retourne l'instance unique(la crée si nécessaire).
      *
      * @return la connexion active à la base de données
      * @throws SQLException en cas d'erreur lors de l'ouverture de la connexion
      */
     public static synchronized Connection getConnection() throws SQLException {
-        if (instance == null || instance.connect == null || instance.connect.isClosed()) {
-            instance = new DBConnection();
+        DBConnection db = getInstance();
+        if (db.connect == null || db.connect.isClosed()) {
+            db.openConnection();
         }
-        return instance.connect;
+        return db.connect;
+    }
+
+    /**
+     * Change le nom de la base de données cible et réinitialise la connexion
+     * pour la creation de la BD
+     *
+     * @param nomDB le nom de la nouvelle base de données
+     */
+    public static synchronized void setNomDB(String nomDB) {
+        DBConnection db = getInstance();
+        db.dbName = nomDB;
+        db.connect = null;
     }
 }
