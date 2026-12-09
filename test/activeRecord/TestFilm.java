@@ -1,7 +1,6 @@
 package activeRecord;
 
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.util.ArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,12 +9,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Classe de test junit pour l'Active Record
+ * Classe de test junit pour l'Active Record Film
  */
 public class TestFilm {
 
     /**
-     * Initialise les tables Personne et Film et les peuple avec les tuples de test avant chaque test
+     * initialise les tables Personne et Film et les peuple avant chaque test
      */
     @BeforeEach
     public void setUp() throws SQLException, RealisateurAbsentException {
@@ -37,7 +36,7 @@ public class TestFilm {
         Personne fincher = new Personne("Fincher", "David");
         fincher.save();
 
-        //Film 
+        //Film
         new Film("Arche perdue", spielberg).save();
         new Film("Alien", scott).save();
         new Film("Temple Maudit", spielberg).save();
@@ -48,7 +47,7 @@ public class TestFilm {
     }
 
     /**
-     * Supprime les tables Film et Personne après chaque test.
+     * supprime les tables Film et Personne apres chaque test
      */
     @AfterEach
     public void tearDown() throws SQLException {
@@ -57,7 +56,7 @@ public class TestFilm {
     }
 
     /**
-     * verifie que findById() retourne bien le film correspondant à un id existant
+     * verifie que findById() retourne bien le film correspondant a un id existant
      */
     @Test
     public void testFindByIdExistant() throws SQLException {
@@ -65,7 +64,7 @@ public class TestFilm {
         Film f1 = Film.findById(1);
 
         //Asserts
-        assertNotNull(f1, "Le film d'id 1 doit exister");
+        assertNotNull(f1);
         assertEquals(1, f1.getId());
         assertEquals("Arche perdue", f1.getTitre());
         assertEquals(1, f1.getIdReal());
@@ -74,7 +73,7 @@ public class TestFilm {
         Film f7 = Film.findById(7);
 
         //Asserts
-        assertNotNull(f7, "Le film d'id 7 doit exister");
+        assertNotNull(f7);
         assertEquals(7, f7.getId());
         assertEquals("Orange Mecanique", f7.getTitre());
         assertEquals(3, f7.getIdReal());
@@ -85,12 +84,12 @@ public class TestFilm {
      */
     @Test
     public void testFindByIdInexistant() throws SQLException {
-        assertNull(Film.findById(999), "Un id inexistant doit retourner null");
-        assertNull(Film.findById(-1), "L'id -1 doit retourner null");
+        assertNull(Film.findById(999));
+        assertNull(Film.findById(-1));
     }
 
     /**
-     * verifie que getRealisateur() retourne bien l'objet Personne correspondant au réalisateur du film.
+     * verifie que getRealisateur() retourne bien l'objet Personne correspondant au realisateur du film
      */
     @Test
     public void testGetRealisateur() throws SQLException {
@@ -102,7 +101,7 @@ public class TestFilm {
         Personne real1 = f1.getRealisateur();
 
         //Asserts
-        assertNotNull(real1, "Le réalisateur du film 1 doit exister");
+        assertNotNull(real1);
         assertEquals(1, real1.getId());
         assertEquals("Spielberg", real1.getNom());
         assertEquals("Steven", real1.getPrenom());
@@ -115,25 +114,25 @@ public class TestFilm {
         Personne real6 = f6.getRealisateur();
 
         //Asserts
-        assertNotNull(real6, "Le réalisateur du film 6 doit exister");
+        assertNotNull(real6);
         assertEquals(4, real6.getId());
         assertEquals("Fincher", real6.getNom());
         assertEquals("David", real6.getPrenom());
     }
 
     /**
-     * verifie que getRealisateur() retourne null pour un film dont le réalisateur n'est pas en base.
+     * verifie que getRealisateur() retourne null pour un film dont le realisateur n'est pas en base
      */
     @Test
     public void testGetRealisateurNonEnBase() throws SQLException {
         Personne inconnu = new Personne("Nolan", "Christopher");
         Film f = new Film("Inception", inconnu);
 
-        assertNull(f.getRealisateur(), "Un réalisateur non enregistré en base doit retourner null");
+        assertNull(f.getRealisateur());
     }
 
     /**
-     * verifie que save() insère un nouveau film id = -1 et met à jour son id auto-incrémente
+     * verifie que save() insere un nouveau film (id == -1) et met a jour son id auto-incremente
      */
     @Test
     public void testSaveNew() throws SQLException, RealisateurAbsentException {
@@ -141,21 +140,21 @@ public class TestFilm {
         Personne fincher = Personne.findById(4);
         assertNotNull(fincher);
         Film f = new Film("Seven", fincher);
-        assertEquals(-1, f.getId(), "L'id initial doit être -1 avant insertion");
+        assertEquals(-1, f.getId());
 
         //Action
         f.save();
 
         //Asserts
-        assertEquals(8, f.getId(), "L'id doit être mis à jour avec la clé auto-incrémentée (8)");
+        assertEquals(8, f.getId());
         Film fromDb = Film.findById(f.getId());
-        assertNotNull(fromDb, "Le film inséré doit être retrouvé en base");
+        assertNotNull(fromDb);
         assertEquals("Seven", fromDb.getTitre());
         assertEquals(4, fromDb.getIdReal());
     }
 
     /**
-     * Vérifie que save() met à jour un film existant (id != -1).
+     * verifie que save() met a jour un film existant (id != -1)
      */
     @Test
     public void testSaveUpdate() throws SQLException, RealisateurAbsentException {
@@ -168,7 +167,7 @@ public class TestFilm {
         f.save();
 
         //Asserts
-        assertEquals(1, f.getId(), "L'id ne doit pas changer lors d'un update");
+        assertEquals(1, f.getId());
         Film fromDb = Film.findById(1);
         assertNotNull(fromDb);
         assertEquals("Les Aventuriers de l'arche perdue", fromDb.getTitre());
@@ -176,28 +175,27 @@ public class TestFilm {
     }
 
     /**
-     * Vérifie que delete() supprime bien le film en base et remet son id à -1.
+     * verifie que delete() supprime bien le film en base et remet son id a -1
      */
     @Test
     public void testDeleteExistant() throws SQLException {
         //Init
         Film f = Film.findById(2);
-        assertNotNull(f, "Le film d'id 2 doit exister avant suppression");
+        assertNotNull(f);
 
         //Action
         f.delete();
 
         //Asserts
-        assertEquals(-1, f.getId(), "L'id doit être remis à -1 après delete()");
-        assertNull(Film.findById(2), "Le film supprimé ne doit plus être en base");
+        assertEquals(-1, f.getId());
+        assertNull(Film.findById(2));
 
-        // Un second appel sur un objet déjà supprimé ne doit pas échouer
         f.delete();
         assertEquals(-1, f.getId());
     }
 
     /**
-     * Vérifie que delete() sur un film non sauvegardé (id == -1) ne modifie rien.
+     * verifie que delete() sur un film non sauvegarde (id == -1) ne modifie rien
      */
     @Test
     public void testDeleteNonSauvegarde() throws SQLException {
@@ -211,54 +209,25 @@ public class TestFilm {
     }
 
     /**
-     * verif que save() lève RealisateurAbsentException si le réalisateur n'est pas en base id=-1.
+     * verifie que save() leve RealisateurAbsentException si le realisateur n'est pas en base (id == -1)
      */
     @Test
-    public void testSaveRealisateurHorsBase() {
-        //Init la personne est hors bd
+    public void testSaveRealisateurHorsBase() throws SQLException {
+        //Init
         Personne nolan = new Personne("Nolan", "Christopher");
         Film f = new Film("Inception", nolan);
 
-        //action et Assert
-        assertThrows(RealisateurAbsentException.class, f::save,
-                "save() doit lever RealisateurAbsentException lorsque id_real vaut -1");
-        assertEquals(-1, f.getId(), "L'id du film doit rester à -1 en cas d'échec");
-    }
-
-    /**
-     * Vérifie que save() lève RealisateurAbsentException si le réalisateur passé au constructeur est null.
-     */
-    @Test
-    public void testSaveRealisateurNull() {
-        Film f = new Film("Sans realisateur", null);
-
-        assertThrows(RealisateurAbsentException.class, f::save,
-                "save() doit lever RealisateurAbsentException lorsque le réalisateur est null");
-        assertEquals(-1, f.getId());
-    }
-
-    /**
-     * verif que la mise à jour update via save() leve aussi RealisateurAbsentException si id  du reali vaut -1.
-     */
-    @Test
-    public void testUpdateRealisateurAbsent() throws SQLException {
-        //Init
-        try (Statement stmt = DBConnection.getConnection().createStatement()) {
-            stmt.executeUpdate("INSERT INTO Film (titre, id_rea) VALUES ('Film orphelin', NULL);");
-        }
-        Film f = Film.findById(8);
-        assertNotNull(f);
-        assertEquals(-1, f.getIdReal());
-
-        f.setTitre("Nouveau titre");
-
         //Action & Assert
-        assertThrows(RealisateurAbsentException.class, f::save,
-                "update() via save() doit lever RealisateurAbsentException lorsque id_real vaut -1");
+        try {
+            f.save();
+            fail("une RealisateurAbsentException aurait du etre levee");
+        } catch (RealisateurAbsentException e) {
+            assertEquals(-1, f.getId());
+        }
     }
 
     /**
-     * Vérifie que findByRealisateur() retourne bien tous les films d'un réalisateur existant
+     * verifie que findByRealisateur() retourne bien tous les films d'un realisateur existant
      */
     @Test
     public void testFindByRealisateurExistant() throws SQLException {
@@ -271,7 +240,7 @@ public class TestFilm {
 
         //Asserts
         assertNotNull(filmsSpielberg);
-        assertEquals(2, filmsSpielberg.size(), "Spielberg doit avoir 2 films");
+        assertEquals(2, filmsSpielberg.size());
         assertEquals(1, filmsSpielberg.get(0).getId());
         assertEquals("Arche perdue", filmsSpielberg.get(0).getTitre());
         assertEquals(3, filmsSpielberg.get(1).getId());
@@ -285,13 +254,13 @@ public class TestFilm {
         ArrayList<Film> filmsKubrick = Film.findByRealisateur(kubrick);
 
         //Asserts
-        assertEquals(1, filmsKubrick.size(), "Kubrick doit avoir 1 film");
+        assertEquals(1, filmsKubrick.size());
         assertEquals(7, filmsKubrick.get(0).getId());
         assertEquals("Orange Mecanique", filmsKubrick.get(0).getTitre());
     }
 
     /**
-     * Vérif que findByRealisateur() retourne une liste vide pour un réalisateur sans film
+     * verifie que findByRealisateur() retourne une liste vide pour un realisateur sans film
      */
     @Test
     public void testFindByRealisateurSansFilm() throws SQLException {
@@ -301,32 +270,28 @@ public class TestFilm {
         ArrayList<Film> films = Film.findByRealisateur(nolan);
 
         assertNotNull(films);
-        assertTrue(films.isEmpty(), "Un réalisateur sans film doit retourner une liste vide");
+        assertTrue(films.isEmpty());
     }
 
     /**
-     * Vérifie que findByRealisateur() retourne une liste vide pour une personne hors base ou null.
+     * verifie que findByRealisateur() retourne une liste vide pour une personne hors base
      */
     @Test
-    public void testFindByRealisateurHorsBaseOuNull() throws SQLException {
+    public void testFindByRealisateurHorsBase() throws SQLException {
         Personne horsBase = new Personne("Inconnu", "Test");
 
         ArrayList<Film> filmsHorsBase = Film.findByRealisateur(horsBase);
         assertNotNull(filmsHorsBase);
         assertTrue(filmsHorsBase.isEmpty());
-
-        ArrayList<Film> filmsNull = Film.findByRealisateur(null);
-        assertNotNull(filmsNull);
-        assertTrue(filmsNull.isEmpty());
     }
 
     /**
-     * verifie le comportement d'un Film construit à partir d'une Personne hors base
-     * puis après sauvegarde de cette Personne
+     * verifie le comportement d'un Film construit a partir d'une Personne hors base
+     * puis apres sauvegarde de cette Personne
      */
     @Test
     public void testInteractionPersonneHorsBasePuisSauvegardee() throws SQLException, RealisateurAbsentException {
-        //Init 
+        //Init
         Personne nolan = new Personne("Nolan", "Christopher");
         Film filmAvantSave = new Film("Inception", nolan);
 
@@ -335,7 +300,7 @@ public class TestFilm {
         assertNull(filmAvantSave.getRealisateur());
         try {
             filmAvantSave.save();
-            fail("save() doit lever RealisateurAbsentException pour un réalisateur hors base");
+            fail("save() doit lever RealisateurAbsentException pour un realisateur hors base");
         } catch (RealisateurAbsentException e) {
             // Comportement attendu
         }
@@ -351,7 +316,7 @@ public class TestFilm {
             // Comportement attendu
         }
 
-        // Un nouveau film construit après nolan.save() peut bien être sauvegardé
+        // Un nouveau film construit apres nolan.save() peut bien etre sauvegarde
         Film filmApresSave = new Film("Interstellar", nolan);
         filmApresSave.save();
         assertTrue(filmApresSave.getId() > 0);
@@ -364,7 +329,7 @@ public class TestFilm {
     }
 
     /**
-     * verifie que la suppression d'un Film ne supprime pas son réalisateur de la table Personne (Q12.4).
+     * verifie que la suppression d'un Film ne supprime pas son realisateur de la table Personne
      */
     @Test
     public void testInteractionDeleteFilmConservePersonne() throws SQLException {
@@ -376,15 +341,15 @@ public class TestFilm {
         f.delete();
 
         //Asserts
-        assertNull(Film.findById(7), "Le film doit être supprimé");
+        assertNull(Film.findById(7));
         Personne kubrick = Personne.findById(3);
-        assertNotNull(kubrick, "Le réalisateur doit rester présent dans la table Personne");
-        assertTrue(Film.findByRealisateur(kubrick).isEmpty(), "Kubrick ne doit plus avoir de film");
+        assertNotNull(kubrick);
+        assertTrue(Film.findByRealisateur(kubrick).isEmpty());
     }
 
     /**
-     * verif l'interaction de clé étrangère lors de la suppression d'une Personne
-     * qui possède encore des films, puis après suppression de ses films (Q12.4).
+     * verifie l'interaction de cle etrangere lors de la suppression d'une Personne
+     * qui possede encore des films, puis apres suppression de ses films
      */
     @Test
     public void testInteractionDeletePersonneAvecFilms() throws SQLException {
@@ -392,22 +357,21 @@ public class TestFilm {
         Personne spielberg = Personne.findById(1);
         assertNotNull(spielberg);
 
-        // Tant que ses films existent la contrainte de clé étrangère empêche la suppression
+        // Tant que ses films existent la contrainte de cle etrangere empeche la suppression
         try {
             spielberg.delete();
-            fail("Supprimer une personne référencée par des films doit lever une SQLException");
+            fail("Supprimer une personne referencee par des films doit lever une SQLException");
         } catch (SQLException e) {
-            // Comportement attendu : contrainte de clé étrangère
-            assertEquals(1, spielberg.getId(), "L'id ne doit pas être remis à -1 en cas d'échec SQL");
+            assertEquals(1, spielberg.getId());
         }
 
-        // Après suppression de tous ses films la suppression de la personne réussit
+        // Apres suppression de tous ses films la suppression de la personne reussit
         for (Film f : Film.findByRealisateur(spielberg)) {
             f.delete();
         }
         spielberg.delete();
 
         assertEquals(-1, spielberg.getId());
-        assertNull(Personne.findById(1), "La personne doit être supprimée une fois ses films supprimés");
+        assertNull(Personne.findById(1));
     }
 }

@@ -6,74 +6,53 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Classe gérant la connexion unique à la base de données MySQL
- * selon le patron Singleton couplé à Factory.
+ * Classe qui gere la connexion a la base de donnees (patron Singleton)
  */
 public class DBConnection {
+
+    //Attributs
+    private static DBConnection instance;
+    private Connection connect;
 
     private String userName = "root";
     private String password = "";
     private String serverName = "127.0.0.1";
     private String portNumber = "3306";
-    private String dbName = "testpersonne";
-
-    private Connection connect;
-    private static DBConnection instance;
+    private static String dbName = "testpersonne";
 
     /**
-     * Constructeur privé du Singleton.
-     */
-    private DBConnection() {
-    }
-
-    /**
-     * Retourne l'instance unique
+     * constructeur prive qui cree la connexion a la base
      *
-     * @return l'instance unique du gestionnaire de connexion
+     * @throws SQLException si la connexion echoue
      */
-    private static synchronized DBConnection getInstance() {
-        if (instance == null) {
-            instance = new DBConnection();
-        }
-        return instance;
-    }
-
-    /**
-     * Ouvre une nouvelle connexion JDBC avec les paramètres courant
-     *
-     * @throws SQLException en cas d'erreur de connexion à la base
-     */
-    private void openConnection() throws SQLException {
+    private DBConnection() throws SQLException {
         Properties connectionProps = new Properties();
         connectionProps.put("user", userName);
         connectionProps.put("password", password);
         String urlDB = "jdbc:mysql://" + serverName + ":" + portNumber + "/" + dbName;
-        this.connect = DriverManager.getConnection(urlDB, connectionProps);
+        connect = DriverManager.getConnection(urlDB, connectionProps);
     }
 
     /**
-     * Retourne l'instance unique(la crée si nécessaire).
+     * retourne la connexion unique, la cree si elle n'existe pas encore
      *
-     * @return la connexion active à la base de données
-     * @throws SQLException en cas d'erreur lors de l'ouverture de la connexion
+     * @return la connexion a la base
+     * @throws SQLException si la connexion echoue
      */
-    public static synchronized Connection getConnection() throws SQLException {
-        DBConnection db = getInstance();
-        if (db.connect == null || db.connect.isClosed()) {
-            db.openConnection();
+    public static Connection getConnection() throws SQLException {
+        if (instance == null) {
+            instance = new DBConnection();
         }
-        return db.connect;
+        return instance.connect;
     }
 
     /**
-     * Change le nom de la base de données cible et réinitialise la connexion
-     * pour la creation de la BD
+     * change le nom de la base, une nouvelle connexion sera creee au prochain getConnection()
      *
-     * @param nomDB le nom de la nouvelle base de données
+     * @param nomDB nom de la nouvelle base
      */
-    public static synchronized void setNomDB(String nomDB) {
-        DBConnection db = getInstance();
-        db.dbName = nomDB;
-        db.connect = null;
+    public static void setNomDB(String nomDB) {
+        dbName = nomDB;
+        instance = null;
     }
 }

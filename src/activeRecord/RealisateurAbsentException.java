@@ -1,16 +1,11 @@
 package activeRecord;
 
 /**
- * Exception levée lorsqu'on tente de sauvegarder ou mettre à jour
- * dont le réalisateur n'est pas présent en base de données id = -1
+ * Exception levee quand on sauvegarde un film dont le realisateur n'est pas en base
  */
 public class RealisateurAbsentException extends Exception {
 
     public RealisateurAbsentException() {
-        super("Le réalisateur du film est absent de la base de donnee");
-    }
-
-    public RealisateurAbsentException(String message) {
-        super(message);
+        super("le realisateur du film n'est pas dans la base");
     }
 }

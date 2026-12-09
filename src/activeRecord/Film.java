@@ -8,35 +8,34 @@ import java.sql.Statement;
 import java.util.ArrayList;
 
 /**
- * Classe représentant un film
- * selon le patron Active Record
+ * Classe representant un film selon le patron Active Record
  */
 public class Film {
-    //Attribut
+    //Attributs
     private String titre;
     private int id;
     private int id_real;
 
-    //constructeurs
+    //Constructeurs
 
     /**
-     * construit un nouveau Film à partir de son titre et de son réalisateur
+     * construit un nouveau film a partir de son titre et de son realisateur
      *
      * @param titre       le titre du film
-     * @param realisateur le réalisateur du film
+     * @param realisateur le realisateur du film
      */
     public Film(String titre, Personne realisateur) {
-        this.id = -1;
+        id = -1;
         this.titre = titre;
-        this.id_real = (realisateur != null) ? realisateur.getId() : -1;
+        id_real = realisateur.getId();
     }
 
     /**
-     * Constructeur privé peut utilise lors de la recupération d'un tuple existant en base
+     * constructeur prive pour la recuperation depuis la base
      *
-     * @param id      identifiant du film en base
-     * @param titre   le titre du film
-     * @param id_real identifiant du réalisateur en base
+     * @param id      identifiant du film
+     * @param titre   titre du film
+     * @param id_real identifiant du realisateur
      */
     private Film(int id, String titre, int id_real) {
         this.id = id;
@@ -45,87 +44,67 @@ public class Film {
     }
 
     /**
-     * retourne l'objet Film correspondant au tuple avec l'id passé en param
-     * ou null si aucun film ne correspond.
+     * retourne le film correspondant a l'id passe en parametre, ou null si absent
      *
-     * @param id l'identifiant du film recherche
-     * @return le Film trouvé ou null si inexistant
+     * @param id identifiant du film recherche
+     * @return le film trouve ou null
      * @throws SQLException en cas d'erreur SQL
      */
     public static Film findById(int id) throws SQLException {
         //Init
+        Film f = null;
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "SELECT * FROM Film WHERE id = ?;";
+        String sql = "SELECT * FROM Film WHERE id = ?";
 
         //Action
-        try (PreparedStatement prep = connect.prepareStatement(sql)) {
-            prep.setInt(1, id);
-            try (ResultSet rs = prep.executeQuery()) {
-                if (rs.next()) {
-                    int idRes = rs.getInt("id");
-                    String titreRes = rs.getString("titre");
-                    int idRealRes = rs.getInt("id_rea");
-                    if (rs.wasNull()) {
-                        idRealRes = -1;
-                    }
-                    return new Film(idRes, titreRes, idRealRes);
-                }
-            }
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setInt(1, id);
+        ResultSet rs = prep.executeQuery();
+        if (rs.next()) {
+            f = new Film(rs.getInt("id"), rs.getString("titre"), rs.getInt("id_rea"));
         }
-        return null;
+        return f;
     }
 
     /**
-     * Retourne l'objet Personne correspondant au réalisateur du film
-     * null si le réalisateur n'existe pas ou n'est pas en base
+     * retourne le realisateur du film
      *
-     * @return le realisateur du film
+     * @return l'objet Personne correspondant au realisateur, ou null
      * @throws SQLException en cas d'erreur SQL
      */
     public Personne getRealisateur() throws SQLException {
-        if (this.id_real == -1) {
-            return null;
-        }
-        return Personne.findById(this.id_real);
+        return Personne.findById(id_real);
     }
 
     /**
-     * Retourne la liste de tous les films réalisés par la personne passée en parametre
+     * retourne la liste des films realises par la personne passee en parametre
      *
-     * @param p le réalisateur recherche
-     * @return la liste des films réalisés par p (vide si aucun ou si p n'est pas en base)
+     * @param p le realisateur recherche
+     * @return la liste des films realises par p
      * @throws SQLException en cas d'erreur SQL
      */
     public static ArrayList<Film> findByRealisateur(Personne p) throws SQLException {
         //Init
         ArrayList<Film> films = new ArrayList<>();
-        if (p == null || p.getId() == -1) {
-            return films;
-        }
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "SELECT * FROM Film WHERE id_rea = ?;";
+        String sql = "SELECT * FROM Film WHERE id_rea = ?";
 
         //Action
-        try (PreparedStatement prep = connect.prepareStatement(sql)) {
-            prep.setInt(1, p.getId());
-            try (ResultSet rs = prep.executeQuery()) {
-                while (rs.next()) {
-                    int idRes = rs.getInt("id");
-                    String titreRes = rs.getString("titre");
-                    int idRealRes = rs.getInt("id_rea");
-                    films.add(new Film(idRes, titreRes, idRealRes));
-                }
-            }
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setInt(1, p.getId());
+        ResultSet rs = prep.executeQuery();
+        while (rs.next()) {
+            films.add(new Film(rs.getInt("id"), rs.getString("titre"), rs.getInt("id_rea")));
         }
         return films;
     }
 
     /**
-     * cree la table Film dans la base de données courante si elle n'existe pas
+     * cree la table Film dans la base courante si elle n'existe pas
      *
      * @throws SQLException en cas d'erreur SQL
      */
@@ -135,22 +114,19 @@ public class Film {
 
         //Requete
         String createString = "CREATE TABLE IF NOT EXISTS Film ("
-                + "id INT(11) NOT NULL AUTO_INCREMENT, "
+                + "id INT AUTO_INCREMENT, "
                 + "titre VARCHAR(40) NOT NULL, "
-                + "id_rea INT(11) DEFAULT NULL, "
+                + "id_rea INT, "
                 + "PRIMARY KEY (id), "
-                + "KEY id_rea (id_rea), "
-                + "FOREIGN KEY (id_rea) REFERENCES Personne (id)"
-                + ") ENGINE=InnoDB;";
+                + "FOREIGN KEY (id_rea) REFERENCES Personne(id))";
 
         //Action
-        try (Statement stmt = connect.createStatement()) {
-            stmt.executeUpdate(createString);
-        }
+        Statement stmt = connect.createStatement();
+        stmt.executeUpdate(createString);
     }
 
     /**
-     * Supprime la table Film de la base de données courante si elle existe.
+     * supprime la table Film de la base courante si elle existe
      *
      * @throws SQLException en cas d'erreur SQL
      */
@@ -159,41 +135,42 @@ public class Film {
         Connection connect = DBConnection.getConnection();
 
         //Action
-        try (Statement stmt = connect.createStatement()) {
-            stmt.executeUpdate("DROP TABLE IF EXISTS Film;");
-        }
+        Statement stmt = connect.createStatement();
+        stmt.executeUpdate("DROP TABLE IF EXISTS Film");
     }
 
     /**
-     * Supprime le film courant de la table Film et remet son id à -1.
+     * supprime le film courant de la table Film et remet son id a -1
      *
      * @throws SQLException en cas d'erreur SQL
      */
     public void delete() throws SQLException {
-        if (this.id != -1) {
+        if (id != -1) {
             //Init
             Connection connect = DBConnection.getConnection();
 
             //Requete
-            String sql = "DELETE FROM Film WHERE id = ?;";
+            String sql = "DELETE FROM Film WHERE id = ?";
 
-            //action
-            try (PreparedStatement prep = connect.prepareStatement(sql)) {
-                prep.setInt(1, this.id);
-                prep.executeUpdate();
-            }
-            this.id = -1;
+            //Action
+            PreparedStatement prep = connect.prepareStatement(sql);
+            prep.setInt(1, id);
+            prep.executeUpdate();
+            id = -1;
         }
     }
 
     /**
-     * Sauv l'objet Film courant dans la table Film
+     * sauvegarde le film dans la table Film (insertion si id == -1, mise a jour sinon)
      *
-     * @throws SQLException en cas d'erreur SQL
-     * @throws RealisateurAbsentException si id vaut -1
+     * @throws SQLException               en cas d'erreur SQL
+     * @throws RealisateurAbsentException si le realisateur n'est pas en base (id_real == -1)
      */
     public void save() throws SQLException, RealisateurAbsentException {
-        if (this.id == -1) {
+        if (id_real == -1) {
+            throw new RealisateurAbsentException();
+        }
+        if (id == -1) {
             saveNew();
         } else {
             update();
@@ -201,60 +178,47 @@ public class Film {
     }
 
     /**
-     * Ins un nouveau film dans la table Film et met à jour son id auto-incrémenté
+     * insere un nouveau film et met a jour son id auto-incremente
      *
      * @throws SQLException en cas d'erreur SQL
-     * @throws RealisateurAbsentException si id vaut -1
      */
-    private void saveNew() throws SQLException, RealisateurAbsentException {
-        if (this.id_real == -1) {
-            throw new RealisateurAbsentException("Impossible de sauvegarder le film : réalisateur absent de la base (id_real == -1).");
-        }
-
+    private void saveNew() throws SQLException {
         //Init
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "INSERT INTO Film (titre, id_rea) VALUES (?, ?);";
+        String sql = "INSERT INTO Film (titre, id_rea) VALUES (?, ?)";
 
-        //action
-        try (PreparedStatement prep = connect.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            prep.setString(1, this.titre);
-            prep.setInt(2, this.id_real);
-            prep.executeUpdate();
+        //Action
+        PreparedStatement prep = connect.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        prep.setString(1, titre);
+        prep.setInt(2, id_real);
+        prep.executeUpdate();
 
-            try (ResultSet rs = prep.getGeneratedKeys()) {
-                if (rs.next()) {
-                    this.id = rs.getInt(1);
-                }
-            }
+        ResultSet rs = prep.getGeneratedKeys();
+        if (rs.next()) {
+            id = rs.getInt(1);
         }
     }
 
     /**
-     * met à jour le tuple existant correspondant au film courant
+     * met a jour le tuple correspondant au film courant
      *
      * @throws SQLException en cas d'erreur SQL
-     * @throws RealisateurAbsentException si id vaut -1
      */
-    private void update() throws SQLException, RealisateurAbsentException {
-        if (this.id_real == -1) {
-            throw new RealisateurAbsentException("Impossible de mettre à jour le film : realisateur absent de la bd id = -1");
-        }
-
-        //init
+    private void update() throws SQLException {
+        //Init
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "UPDATE Film SET titre = ?, id_rea = ? WHERE id = ?;";
+        String sql = "UPDATE Film SET titre = ?, id_rea = ? WHERE id = ?";
 
         //Action
-        try (PreparedStatement prep = connect.prepareStatement(sql)) {
-            prep.setString(1, this.titre);
-            prep.setInt(2, this.id_real);
-            prep.setInt(3, this.id);
-            prep.executeUpdate();
-        }
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setString(1, titre);
+        prep.setInt(2, id_real);
+        prep.setInt(3, id);
+        prep.executeUpdate();
     }
 
     //Getteurs et setteurs
