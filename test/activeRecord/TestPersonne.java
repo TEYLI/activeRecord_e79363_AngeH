@@ -12,9 +12,21 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class TestPersonne {
 
+    /**
+     * init la table Personne et la complete
+     */
     @BeforeEach
-    public void setUp() {
+    public void setUp() throws SQLException {
         DBConnection.setNomDB("testpersonne");
+        //init table
+        Personne.deleteTable();
+        Personne.createTable();
+
+        //complet
+        new Personne("Spielberg", "Steven").save();
+        new Personne("Scott", "Ridley").save();
+        new Personne("Kubrick", "Stanley").save();
+        new Personne("Fincher", "David").save();
     }
 
     /**

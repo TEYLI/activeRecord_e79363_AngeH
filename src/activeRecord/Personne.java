@@ -135,7 +135,7 @@ public class Personne {
      * @throws SQLException en cas d'erreur SQL
      */
     public static void createTable() throws SQLException {
-        //Init
+        //init
         Connection connect = DBConnection.getConnection();
 
         //Requete
@@ -170,6 +170,15 @@ public class Personne {
                 stmt.executeUpdate("SET FOREIGN_KEY_CHECKS = 1;");
             }
         }
+    }
+
+    /**
+     * sauvegarde l'objet Personne courant dans la base de donnee
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public void save() throws SQLException {
+        // implementation
     }
 
     //Methode et getteur
