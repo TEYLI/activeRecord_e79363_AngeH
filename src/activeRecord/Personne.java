@@ -196,11 +196,63 @@ public class Personne {
 
     /**
      * sauvegarde l'objet Personne courant dans la base de donnee
+     * insertion si id = -1 mise à jour sino
      *
      * @throws SQLException en cas d'erreur SQL
      */
     public void save() throws SQLException {
-        // implementation
+        if (this.id == -1) {
+            saveNew();
+        } else {
+            update();
+        }
+    }
+
+    /**
+     * insère une nouvelle personne dans la table Personne et met à jour son id auto-incrémenté
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    private void saveNew() throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "INSERT INTO Personne (nom, prenom) VALUES (?, ?);";
+
+        //Action
+        try (PreparedStatement prep = connect.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            prep.setString(1, this.nom);
+            prep.setString(2, this.prenom);
+            prep.executeUpdate();
+
+            try (ResultSet rs = prep.getGeneratedKeys()) {
+                if (rs.next()) {
+                    this.id = rs.getInt(1);
+                }
+            }
+        }
+    }
+
+    /**
+     * met à jour le tuple existant correspondant à la personne courante
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    private void update() throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "UPDATE Personne SET nom = ?, prenom = ? WHERE id = ?;";
+
+        //Action
+        try (PreparedStatement prep = connect.prepareStatement(sql)) {
+            prep.setString(1, this.nom);
+            prep.setString(2, this.prenom);
+            prep.setInt(3, this.id);
+            prep.executeUpdate();
+        }
     }
 
     //Methode et getteur

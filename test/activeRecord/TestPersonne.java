@@ -173,4 +173,50 @@ public class TestPersonne {
         assertEquals(-1, p.getId(), "L'id doit rester à -1");
         assertEquals(4, Personne.findAll().size(), "La table doit toujours contenir les 4 personnes");
     }
+
+    /**
+     * verifie que save() insère une nouvelle personne (id == -1) et met à jour son id auto-incrémenté
+     */
+    @Test
+    public void testSaveNew() throws SQLException {
+        //Init
+        Personne p = new Personne("Nolan", "Christopher");
+        assertEquals(-1, p.getId(), "L'id initial doit être -1 avant insertion");
+
+        //Action
+        p.save();
+
+        //Asserts
+        assertEquals(5, p.getId(), "L'id doit être mis à jour avec la clé auto-incrémentée (5)");
+        assertEquals(5, Personne.findAll().size(), "La table doit maintenant contenir 5 personnes");
+
+        Personne fromDb = Personne.findById(p.getId());
+        assertNotNull(fromDb, "La personne insérée doit être retrouvée en base");
+        assertEquals("Nolan", fromDb.getNom());
+        assertEquals("Christopher", fromDb.getPrenom());
+    }
+
+    /**
+     * verifie que save() met à jour un tuple existant (id != -1) sans creer de doublon
+     */
+    @Test
+    public void testSaveUpdate() throws SQLException {
+        //Init
+        Personne p = Personne.findById(2);
+        assertNotNull(p, "La personne d'id 2 doit exister");
+        p.setNom("R_i_d_l_e_y");
+        p.setPrenom("S_c_o_t_t");
+
+        //Action
+        p.save();
+
+        //Asserts
+        assertEquals(2, p.getId(), "L'id ne doit pas changer lors d'un update");
+        assertEquals(4, Personne.findAll().size(), "Le nombre de tuples doit rester 4");
+
+        Personne fromDb = Personne.findById(2);
+        assertNotNull(fromDb);
+        assertEquals("R_i_d_l_e_y", fromDb.getNom());
+        assertEquals("S_c_o_t_t", fromDb.getPrenom());
+    }
 }
