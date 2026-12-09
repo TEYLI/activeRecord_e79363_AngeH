@@ -1,5 +1,10 @@
 package activeRecord;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 /**
  * Classe représentant un film
  * selon le patron Active Record
@@ -35,6 +40,53 @@ public class Film {
         this.id = id;
         this.titre = titre;
         this.id_real = id_real;
+    }
+
+    /**
+     * retourne l'objet Film correspondant au tuple avec l'id passé en param
+     * ou null si aucun film ne correspond.
+     *
+     * @param id l'identifiant du film recherche
+     * @return le Film trouvé ou null si inexistant
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static Film findById(int id) throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "SELECT * FROM Film WHERE id = ?;";
+
+        //Action
+        try (PreparedStatement prep = connect.prepareStatement(sql)) {
+            prep.setInt(1, id);
+            try (ResultSet rs = prep.executeQuery()) {
+                if (rs.next()) {
+                    int idRes = rs.getInt("id");
+                    String titreRes = rs.getString("titre");
+                    int idRealRes = rs.getInt("id_rea");
+                    if (rs.wasNull()) {
+                        idRealRes = -1;
+                    }
+                    return new Film(idRes, titreRes, idRealRes);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Retourne l'objet Personne correspondant au réalisateur du film
+     * null si le réalisateur n'existe pas ou n'est pas en base
+     *
+     * @return le realisateur du film
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public Personne getRealisateur() throws SQLException {
+        if (this.id_real == -1) {
+            return null;
+        }
+        return Personne.findById(this.id_real);
     }
 
     //Getteurs et setteurs
