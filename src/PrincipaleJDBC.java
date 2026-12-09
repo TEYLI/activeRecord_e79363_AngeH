@@ -13,7 +13,7 @@ public class PrincipaleJDBC {
 
     public static void main(String[] args) {
 
-        // variables de connection
+        //variables de connection
         String userName = "root";
         String password = "";
         String serverName = "127.0.0.1";
@@ -22,10 +22,10 @@ public class PrincipaleJDBC {
         String dbName = "testpersonne";
 
         try {
-            // chargement du driver jdbc
+            //chargement du driver jdbc
             Class.forName("com.mysql.cj.jdbc.Driver");
 
-            // creation de la connection
+            //creation de la connection
             Properties connectionProps = new Properties();
             connectionProps.put("user", userName);
             connectionProps.put("password", password);
@@ -34,14 +34,14 @@ public class PrincipaleJDBC {
             System.out.println(urlDB);
             Connection connect = DBConnection.getConnection();
             //Connection connect = DriverManager.getConnection("jdbc:mysql://db4free.net/testpersonne","scruzlara", "root2014");
-            // creation de la table Personne
+            //creation de la table Personne
             String createString = "CREATE TABLE Personne ( "
                     + "ID INTEGER  AUTO_INCREMENT, " + "NOM varchar(40) NOT NULL, "
                     + "PRENOM varchar(40) NOT NULL, " + "PRIMARY KEY (ID))";
             Statement stmt = connect.createStatement();
             stmt.executeUpdate(createString);
 
-            // ajout de personne avec requete preparee
+            //ajout de personne avec requete preparee
             String SQLPrep = "INSERT INTO Personne (nom, prenom) VALUES (?,?);";
             PreparedStatement prep;
             //l'option RETURN_GENERATED_KEYS permet de recuperer l'id
@@ -59,8 +59,8 @@ public class PrincipaleJDBC {
             prep.setString(2, "Scott");
             prep.executeUpdate();
 
-            // recuperation de la derniere ligne ajoutée (auto increment)
-            // recupere le nouvel id
+            //recuperation de la derniere ligne ajoutée (auto increment)
+            //recupere le nouvel id
             int autoInc = -1;
             ResultSet rs = prep.getGeneratedKeys();
             if (rs.next()) {
@@ -70,13 +70,13 @@ public class PrincipaleJDBC {
             System.out.println(autoInc);
 
 
-            // récupération de toutes les personnes + affichage
+            //récupération de toutes les personnes + affichage
             System.out.println("***** AFFICHE TOUTES PERSONNES ***** ");
             SQLPrep = "SELECT * FROM Personne;";
             PreparedStatement prep1 = connect.prepareStatement(SQLPrep);
             prep1.execute();
             rs = prep1.getResultSet();
-            // s'il y a un resultat
+            //s'il y a un resultat
             while (rs.next()) {
                 String nom = rs.getString("nom");
                 String prenom = rs.getString("prenom");
@@ -84,12 +84,12 @@ public class PrincipaleJDBC {
                 System.out.println("-> (" + id + ") " + nom + ", " + prenom);
             }
 
-            // suppression de la personne 1
+            //suppression de la personne 1
             prep = connect.prepareStatement("DELETE FROM Personne WHERE id=?");
             prep.setInt(1, 1);
             prep.execute();
 
-            // recuperation de la seconde personne + affichage
+            //recuperation de la seconde personne + affichage
             System.out.println("***** AFFICHE PERSONNE 2***** ");
             SQLPrep = "SELECT * FROM Personne WHERE id=?;";
             prep1 = connect.prepareStatement(SQLPrep);
@@ -133,13 +133,13 @@ public class PrincipaleJDBC {
             stmt.executeUpdate(drop);
 
         } catch (SQLException e) {
-            System.out.println("*** ERREUR SQL ***");
+            System.out.println("ERREUR SQL");
             e.printStackTrace();
         } catch (ClassNotFoundException e) {
-            System.out.println("*** ERREUR lors du chargement du driver ***");
+            System.out.println("ERREUR lors du chargement du driver");
             e.printStackTrace();
         } catch (Exception e) {
-            System.out.println("*** ERREUR inconnue... ***");
+            System.out.println("ERREUR inconnue");
             e.printStackTrace();
         }
     }
