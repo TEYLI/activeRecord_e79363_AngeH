@@ -1,6 +1,7 @@
 package activeRecord;
 
 import java.sql.SQLException;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -11,9 +12,46 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 public class TestFilm {
 
+    /**
+     * Initialise les tables Personne et Film et les peuple avec les tuples de test avant chaque test
+     */
     @BeforeEach
-    public void setUp() {
+    public void setUp() throws SQLException {
         DBConnection.setNomDB("testpersonne");
+
+        // refais les tables dans le bon ordre
+        Film.deleteTable();
+        Personne.deleteTable();
+        Personne.createTable();
+        Film.createTable();
+
+        //Personne
+        Personne spielberg = new Personne("Spielberg", "Steven");
+        spielberg.save();
+        Personne scott = new Personne("Scott", "Ridley");
+        scott.save();
+        Personne kubrick = new Personne("Kubrick", "Stanley");
+        kubrick.save();
+        Personne fincher = new Personne("Fincher", "David");
+        fincher.save();
+
+        //Film 
+        new Film("Arche perdue", spielberg).save();
+        new Film("Alien", scott).save();
+        new Film("Temple Maudit", spielberg).save();
+        new Film("Blade Runner", scott).save();
+        new Film("Alien3", fincher).save();
+        new Film("Fight Club", fincher).save();
+        new Film("Orange Mecanique", kubrick).save();
+    }
+
+    /**
+     * Supprime les tables Film et Personne après chaque test.
+     */
+    @AfterEach
+    public void tearDown() throws SQLException {
+        Film.deleteTable();
+        Personne.deleteTable();
     }
 
     /**
@@ -90,5 +128,83 @@ public class TestFilm {
         Film f = new Film("Inception", inconnu);
 
         assertNull(f.getRealisateur(), "Un réalisateur non enregistré en base doit retourner null");
+    }
+
+    /**
+     * verifie que save() insère un nouveau film id = -1 et met à jour son id auto-incrémente
+     */
+    @Test
+    public void testSaveNew() throws SQLException {
+        //Init
+        Personne fincher = Personne.findById(4);
+        assertNotNull(fincher);
+        Film f = new Film("Seven", fincher);
+        assertEquals(-1, f.getId(), "L'id initial doit être -1 avant insertion");
+
+        //Action
+        f.save();
+
+        //Asserts
+        assertEquals(8, f.getId(), "L'id doit être mis à jour avec la clé auto-incrémentée (8)");
+        Film fromDb = Film.findById(f.getId());
+        assertNotNull(fromDb, "Le film inséré doit être retrouvé en base");
+        assertEquals("Seven", fromDb.getTitre());
+        assertEquals(4, fromDb.getIdReal());
+    }
+
+    /**
+     * Vérifie que save() met à jour un film existant (id != -1).
+     */
+    @Test
+    public void testSaveUpdate() throws SQLException {
+        //Init
+        Film f = Film.findById(1);
+        assertNotNull(f);
+        f.setTitre("Les Aventuriers de l'arche perdue");
+
+        //Action
+        f.save();
+
+        //Asserts
+        assertEquals(1, f.getId(), "L'id ne doit pas changer lors d'un update");
+        Film fromDb = Film.findById(1);
+        assertNotNull(fromDb);
+        assertEquals("Les Aventuriers de l'arche perdue", fromDb.getTitre());
+        assertEquals(1, fromDb.getIdReal());
+    }
+
+    /**
+     * Vérifie que delete() supprime bien le film en base et remet son id à -1.
+     */
+    @Test
+    public void testDeleteExistant() throws SQLException {
+        //Init
+        Film f = Film.findById(2);
+        assertNotNull(f, "Le film d'id 2 doit exister avant suppression");
+
+        //Action
+        f.delete();
+
+        //Asserts
+        assertEquals(-1, f.getId(), "L'id doit être remis à -1 après delete()");
+        assertNull(Film.findById(2), "Le film supprimé ne doit plus être en base");
+
+        // Un second appel sur un objet déjà supprimé ne doit pas échouer
+        f.delete();
+        assertEquals(-1, f.getId());
+    }
+
+    /**
+     * Vérifie que delete() sur un film non sauvegardé (id == -1) ne modifie rien.
+     */
+    @Test
+    public void testDeleteNonSauvegarde() throws SQLException {
+        Personne spielberg = Personne.findById(1);
+        Film f = new Film("Jurassic Park", spielberg);
+
+        f.delete();
+
+        assertEquals(-1, f.getId());
+        assertNotNull(Film.findById(1));
     }
 }

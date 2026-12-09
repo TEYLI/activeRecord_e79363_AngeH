@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 
 /**
  * Classe représentant un film
@@ -87,6 +88,128 @@ public class Film {
             return null;
         }
         return Personne.findById(this.id_real);
+    }
+
+    /**
+     * cree la table Film dans la base de données courante si elle n'existe pas
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static void createTable() throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String createString = "CREATE TABLE IF NOT EXISTS Film ("
+                + "id INT(11) NOT NULL AUTO_INCREMENT, "
+                + "titre VARCHAR(40) NOT NULL, "
+                + "id_rea INT(11) DEFAULT NULL, "
+                + "PRIMARY KEY (id), "
+                + "KEY id_rea (id_rea), "
+                + "FOREIGN KEY (id_rea) REFERENCES Personne (id)"
+                + ") ENGINE=InnoDB;";
+
+        //Action
+        try (Statement stmt = connect.createStatement()) {
+            stmt.executeUpdate(createString);
+        }
+    }
+
+    /**
+     * Supprime la table Film de la base de données courante si elle existe.
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static void deleteTable() throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //Action
+        try (Statement stmt = connect.createStatement()) {
+            stmt.executeUpdate("DROP TABLE IF EXISTS Film;");
+        }
+    }
+
+    /**
+     * Supprime le film courant de la table Film et remet son id à -1.
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public void delete() throws SQLException {
+        if (this.id != -1) {
+            //Init
+            Connection connect = DBConnection.getConnection();
+
+            //Requete
+            String sql = "DELETE FROM Film WHERE id = ?;";
+
+            //action
+            try (PreparedStatement prep = connect.prepareStatement(sql)) {
+                prep.setInt(1, this.id);
+                prep.executeUpdate();
+            }
+            this.id = -1;
+        }
+    }
+
+    /**
+     * Sauvegarde l'objet Film courant dans la table Film
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public void save() throws SQLException {
+        if (this.id == -1) {
+            saveNew();
+        } else {
+            update();
+        }
+    }
+
+    /**
+     * Ins un nouveau film dans la table Film et met à jour son id auto-incrémenté
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    private void saveNew() throws SQLException {
+        //Init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "INSERT INTO Film (titre, id_rea) VALUES (?, ?);";
+
+        //action
+        try (PreparedStatement prep = connect.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            prep.setString(1, this.titre);
+            prep.setInt(2, this.id_real);
+            prep.executeUpdate();
+
+            try (ResultSet rs = prep.getGeneratedKeys()) {
+                if (rs.next()) {
+                    this.id = rs.getInt(1);
+                }
+            }
+        }
+    }
+
+    /**
+     * met à jour le tuple existant correspondant au film courant
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    private void update() throws SQLException {
+        //init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "UPDATE Film SET titre = ?, id_rea = ? WHERE id = ?;";
+
+        //Action
+        try (PreparedStatement prep = connect.prepareStatement(sql)) {
+            prep.setString(1, this.titre);
+            prep.setInt(2, this.id_real);
+            prep.setInt(3, this.id);
+            prep.executeUpdate();
+        }
     }
 
     //Getteurs et setteurs
