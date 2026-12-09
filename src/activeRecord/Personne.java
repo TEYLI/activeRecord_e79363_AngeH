@@ -97,6 +97,37 @@ public class Personne {
         return null;
     }
 
+    /**
+     * retourne la liste des objet Personne correspondant aux tuple dont le nom
+     * est passé en paramètre
+     *
+     * @param nom le nom recherché
+     * @return la liste des personnes correspondantes vide si aucun
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static ArrayList<Personne> findByName(String nom) throws SQLException {
+        //Init
+        ArrayList<Personne> personnes = new ArrayList<>();
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "SELECT * FROM Personne WHERE nom = ?;";
+
+        //Action
+        try (PreparedStatement prep = connect.prepareStatement(sql)) {
+            prep.setString(1, nom);
+            try (ResultSet rs = prep.executeQuery()) {
+                while (rs.next()) {
+                    int idRes = rs.getInt("id");
+                    String nomRes = rs.getString("nom");
+                    String prenomRes = rs.getString("prenom");
+                    personnes.add(new Personne(idRes, nomRes, prenomRes));
+                }
+            }
+        }
+        return personnes;
+    }
+
     //Methode et getteur
     public int getId() {
         return id;

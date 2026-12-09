@@ -51,13 +51,19 @@ public class TestPersonne {
      */
     @Test
     public void testFindByIdExistant() throws SQLException {
+        //init
         Personne p1 = Personne.findById(1);
+
+        //Asserts
         assertNotNull(p1, "La personne d'id 1 doit exister");
         assertEquals(1, p1.getId());
         assertEquals("Spielberg", p1.getNom());
         assertEquals("Steven", p1.getPrenom());
 
+        //Init
         Personne p2 = Personne.findById(2);
+
+        //Asserts
         assertNotNull(p2, "La personne d'id 2 doit exister");
         assertEquals(2, p2.getId());
         assertEquals("Scott", p2.getNom());
@@ -69,7 +75,37 @@ public class TestPersonne {
      */
     @Test
     public void testFindByIdInexistant() throws SQLException {
+        //Assert
         assertNull(Personne.findById(999), "Un id inexistant doit retourner null");
         assertNull(Personne.findById(-1), "L'id -1 doit retourner null");
+    }
+
+    /**
+     * verifie que findbyname retourne les personne correspondant a un nom existant
+     */
+    @Test
+    public void testFindByNameExistant() throws SQLException {
+        //Init
+        ArrayList<Personne> result = Personne.findByName("Fincher");
+
+        //Asserts
+        assertNotNull(result, "La liste retournée ne doit pas être nulle");
+        assertEquals(1, result.size(), "Il doit y avoir exactement 1 personne nommée Fincher");
+        assertEquals(4, result.get(0).getId());
+        assertEquals("Fincher", result.get(0).getNom());
+        assertEquals("David", result.get(0).getPrenom());
+    }
+
+    /**
+     * Vérifie que findByName retourne une liste vide pour un nom inexistant
+     */
+    @Test
+    public void testFindByNameInexistant() throws SQLException {
+        //Init
+        ArrayList<Personne> result = Personne.findByName("Inexistant");
+
+        //Asserts
+        assertNotNull(result, "La liste retournée ne doit pas être nulle");
+        assertTrue(result.isEmpty(), "La liste doit être vide pour un nom inexistant");
     }
 }
