@@ -2,6 +2,7 @@ package activeRecord;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +31,15 @@ public class TestPersonne {
     }
 
     /**
-     * verfie la methode findAll() retourne bien les 4 personnes présentes dans la base testpersonne.
+     * supprime la table Personne après chaque test
+     */
+    @AfterEach
+    public void tearDown() throws SQLException {
+        Personne.deleteTable();
+    }
+
+    /**
+     * verifie la methode findAll() retourne bien les 4 personnes presente dans la base testpersonne
      */
     @Test
     public void testFindAll() throws SQLException {
