@@ -8,7 +8,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 
 /**
- * Classe représentant une personne 
+ * Classe representant une personne
  */
 public class Personne {
     //Attributs
@@ -16,13 +16,13 @@ public class Personne {
     private String nom;
     private String prenom;
 
-    //Constructeur
+    //Constructeurs
 
     /**
-     * Construit une nouvelle Personne non encore présente en base de données et son id est init a -1
+     * construit une nouvelle personne avec un id initialise a -1
      *
      * @param nom    le nom de la personne
-     * @param prenom le prénom de la personne
+     * @param prenom le prenom de la personne
      */
     public Personne(String nom, String prenom) {
         this.id = -1;
@@ -31,11 +31,11 @@ public class Personne {
     }
 
     /**
-     * Constructeur privé pour la récup dans la base
+     * constructeur prive pour la recuperation depuis la base
      *
-     * @param id     l'identifiant en base de données
-     * @param nom    le nom de la personne
-     * @param prenom le prénom de la personne
+     * @param id     identifiant en base
+     * @param nom    nom de la personne
+     * @param prenom prenom de la personne
      */
     private Personne(int id, String nom, String prenom) {
         this.id = id;
@@ -44,9 +44,9 @@ public class Personne {
     }
 
     /**
-     * récupere l'ensemble des tuple de Personne en objets
+     * recupere l'ensemble des tuples de la table Personne sous forme d'objets
      *
-     * @return la liste de toutes les personnes présentes en base
+     * @return la liste de toutes les personnes en base
      * @throws SQLException en cas d'erreur SQL
      */
     public static ArrayList<Personne> findAll() throws SQLException {
@@ -54,56 +54,48 @@ public class Personne {
         ArrayList<Personne> personnes = new ArrayList<>();
         Connection connect = DBConnection.getConnection();
 
-        //Recupération a partir de requete sql
-        String sql = "SELECT * FROM Personne;";
-        try (PreparedStatement prep = connect.prepareStatement(sql);
-             ResultSet rs = prep.executeQuery()) {
-            while (rs.next()) {
-                int id = rs.getInt("id");
-                String nom = rs.getString("nom");
-                String prenom = rs.getString("prenom");
-                personnes.add(new Personne(id, nom, prenom));
-            }
+        //Requete
+        String sql = "SELECT * FROM Personne";
+
+        //Action
+        PreparedStatement prep = connect.prepareStatement(sql);
+        ResultSet rs = prep.executeQuery();
+        while (rs.next()) {
+            personnes.add(new Personne(rs.getInt("id"), rs.getString("nom"), rs.getString("prenom")));
         }
         return personnes;
     }
 
     /**
-     * Retourne l'objet Personne correspondant au tuple avec l'id passé en param,
-     * ou null si aucun 
+     * retourne la personne correspondant a l'id passe en parametre, ou null si absente
      *
-     * @param id l'identifiant recherché
-     * @return la Personne trouvée ou null si inexistante
+     * @param id identifiant recherche
+     * @return la personne trouvee ou null
      * @throws SQLException en cas d'erreur SQL
      */
     public static Personne findById(int id) throws SQLException {
-        //init
+        //Init
+        Personne p = null;
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "SELECT * FROM Personne WHERE id = ?;";
+        String sql = "SELECT * FROM Personne WHERE id = ?";
 
         //Action
-        try (PreparedStatement prep = connect.prepareStatement(sql)) {
-            prep.setInt(1, id);
-            try (ResultSet rs = prep.executeQuery()) {
-                if (rs.next()) {
-                    int idRes = rs.getInt("id");
-                    String nom = rs.getString("nom");
-                    String prenom = rs.getString("prenom");
-                    return new Personne(idRes, nom, prenom);
-                }
-            }
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setInt(1, id);
+        ResultSet rs = prep.executeQuery();
+        if (rs.next()) {
+            p = new Personne(rs.getInt("id"), rs.getString("nom"), rs.getString("prenom"));
         }
-        return null;
+        return p;
     }
 
     /**
-     * retourne la liste des objet Personne correspondant aux tuple dont le nom
-     * est passé en paramètre
+     * retourne la liste des personnes dont le nom correspond au parametre
      *
-     * @param nom le nom recherché
-     * @return la liste des personnes correspondantes vide si aucun
+     * @param nom nom recherche
+     * @return la liste des personnes correspondantes
      * @throws SQLException en cas d'erreur SQL
      */
     public static ArrayList<Personne> findByName(String nom) throws SQLException {
@@ -112,48 +104,41 @@ public class Personne {
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "SELECT * FROM Personne WHERE nom = ?;";
+        String sql = "SELECT * FROM Personne WHERE nom = ?";
 
         //Action
-        try (PreparedStatement prep = connect.prepareStatement(sql)) {
-            prep.setString(1, nom);
-            try (ResultSet rs = prep.executeQuery()) {
-                while (rs.next()) {
-                    int idRes = rs.getInt("id");
-                    String nomRes = rs.getString("nom");
-                    String prenomRes = rs.getString("prenom");
-                    personnes.add(new Personne(idRes, nomRes, prenomRes));
-                }
-            }
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setString(1, nom);
+        ResultSet rs = prep.executeQuery();
+        while (rs.next()) {
+            personnes.add(new Personne(rs.getInt("id"), rs.getString("nom"), rs.getString("prenom")));
         }
         return personnes;
     }
 
     /**
-     * cree la table Personne dans la base de donnees courante si elle n'existe pas
+     * cree la table Personne dans la base courante si elle n'existe pas
      *
      * @throws SQLException en cas d'erreur SQL
      */
     public static void createTable() throws SQLException {
-        //init
+        //Init
         Connection connect = DBConnection.getConnection();
 
         //Requete
         String createString = "CREATE TABLE IF NOT EXISTS Personne ("
-                + "id INT(11) NOT NULL AUTO_INCREMENT, "
+                + "id INT AUTO_INCREMENT, "
                 + "nom VARCHAR(40) NOT NULL, "
                 + "prenom VARCHAR(40) NOT NULL, "
-                + "PRIMARY KEY (id)"
-                + ") ENGINE=InnoDB;";
+                + "PRIMARY KEY (id))";
 
         //Action
-        try (Statement stmt = connect.createStatement()) {
-            stmt.executeUpdate(createString);
-        }
+        Statement stmt = connect.createStatement();
+        stmt.executeUpdate(createString);
     }
 
     /**
-     * supprime la table Personne de la base de données courante si elle existe
+     * supprime la table Personne de la base courante si elle existe
      *
      * @throws SQLException en cas d'erreur SQL
      */
@@ -161,47 +146,39 @@ public class Personne {
         //Init
         Connection connect = DBConnection.getConnection();
 
-        //action
-        try (Statement stmt = connect.createStatement()) {
-            stmt.executeUpdate("SET FOREIGN_KEY_CHECKS = 0;");
-            try {
-                stmt.executeUpdate("DROP TABLE IF EXISTS Personne;");
-            } finally {
-                stmt.executeUpdate("SET FOREIGN_KEY_CHECKS = 1;");
-            }
-        }
+        //Action
+        Statement stmt = connect.createStatement();
+        stmt.executeUpdate("DROP TABLE IF EXISTS Personne");
     }
 
     /**
-     * supprime la personne courante de la table Personne, remet son id à -1
+     * supprime la personne courante de la table Personne et remet son id a -1
      *
      * @throws SQLException en cas d'erreur SQL
      */
     public void delete() throws SQLException {
-        if (this.id != -1) {
+        if (id != -1) {
             //Init
             Connection connect = DBConnection.getConnection();
 
             //Requete
-            String sql = "DELETE FROM Personne WHERE id = ?;";
+            String sql = "DELETE FROM Personne WHERE id = ?";
 
             //Action
-            try (PreparedStatement prep = connect.prepareStatement(sql)) {
-                prep.setInt(1, this.id);
-                prep.executeUpdate();
-            }
-            this.id = -1;
+            PreparedStatement prep = connect.prepareStatement(sql);
+            prep.setInt(1, id);
+            prep.executeUpdate();
+            id = -1;
         }
     }
 
     /**
-     * sauvegarde l'objet Personne courant dans la base de donnee
-     * insertion si id = -1 mise à jour sino
+     * sauvegarde l'objet Personne dans la base (insertion si id == -1, mise a jour sinon)
      *
      * @throws SQLException en cas d'erreur SQL
      */
     public void save() throws SQLException {
-        if (this.id == -1) {
+        if (id == -1) {
             saveNew();
         } else {
             update();
@@ -209,7 +186,7 @@ public class Personne {
     }
 
     /**
-     * insère une nouvelle personne dans la table Personne et met à jour son id auto-incrémenté
+     * insere une nouvelle personne et met a jour son id auto-incremente
      *
      * @throws SQLException en cas d'erreur SQL
      */
@@ -218,24 +195,22 @@ public class Personne {
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "INSERT INTO Personne (nom, prenom) VALUES (?, ?);";
+        String sql = "INSERT INTO Personne (nom, prenom) VALUES (?, ?)";
 
         //Action
-        try (PreparedStatement prep = connect.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-            prep.setString(1, this.nom);
-            prep.setString(2, this.prenom);
-            prep.executeUpdate();
+        PreparedStatement prep = connect.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        prep.setString(1, nom);
+        prep.setString(2, prenom);
+        prep.executeUpdate();
 
-            try (ResultSet rs = prep.getGeneratedKeys()) {
-                if (rs.next()) {
-                    this.id = rs.getInt(1);
-                }
-            }
+        ResultSet rs = prep.getGeneratedKeys();
+        if (rs.next()) {
+            id = rs.getInt(1);
         }
     }
 
     /**
-     * met à jour le tuple existant correspondant à la personne courante
+     * met a jour le tuple correspondant a la personne courante
      *
      * @throws SQLException en cas d'erreur SQL
      */
@@ -244,18 +219,17 @@ public class Personne {
         Connection connect = DBConnection.getConnection();
 
         //Requete
-        String sql = "UPDATE Personne SET nom = ?, prenom = ? WHERE id = ?;";
+        String sql = "UPDATE Personne SET nom = ?, prenom = ? WHERE id = ?";
 
         //Action
-        try (PreparedStatement prep = connect.prepareStatement(sql)) {
-            prep.setString(1, this.nom);
-            prep.setString(2, this.prenom);
-            prep.setInt(3, this.id);
-            prep.executeUpdate();
-        }
+        PreparedStatement prep = connect.prepareStatement(sql);
+        prep.setString(1, nom);
+        prep.setString(2, prenom);
+        prep.setInt(3, id);
+        prep.executeUpdate();
     }
 
-    //Methode et getteur
+    //Getteurs et setteurs
     public int getId() {
         return id;
     }
