@@ -1,5 +1,11 @@
 package activeRecord;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
 /**
  * Classe représentant une personne 
  */
@@ -23,6 +29,44 @@ public class Personne {
         this.prenom = prenom;
     }
 
+    /**
+     * Constructeur privé pour la récup dans la base
+     *
+     * @param id     l'identifiant en base de données
+     * @param nom    le nom de la personne
+     * @param prenom le prénom de la personne
+     */
+    private Personne(int id, String nom, String prenom) {
+        this.id = id;
+        this.nom = nom;
+        this.prenom = prenom;
+    }
+
+    /**
+     * récupere l'ensemble des tuple de Personne en objets
+     *
+     * @return la liste de toutes les personnes présentes en base
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static ArrayList<Personne> findAll() throws SQLException {
+        //Init
+        ArrayList<Personne> personnes = new ArrayList<>();
+        Connection connect = DBConnection.getConnection();
+
+        //Recupération a partir de requete sql
+        String sql = "SELECT * FROM Personne;";
+        try (PreparedStatement prep = connect.prepareStatement(sql);
+             ResultSet rs = prep.executeQuery()) {
+            while (rs.next()) {
+                int id = rs.getInt("id");
+                String nom = rs.getString("nom");
+                String prenom = rs.getString("prenom");
+                personnes.add(new Personne(id, nom, prenom));
+            }
+        }
+        return personnes;
+    }
+
     //Methode et getteur
     public int getId() {
         return id;
@@ -42,5 +86,10 @@ public class Personne {
 
     public void setPrenom(String prenom) {
         this.prenom = prenom;
+    }
+
+    @Override
+    public String toString() {
+        return "Personne(" + id + ", " + nom + ", " + prenom + ")";
     }
 }
