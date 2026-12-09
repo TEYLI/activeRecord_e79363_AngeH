@@ -1,6 +1,7 @@
 package activeRecord;
 
 import java.sql.SQLException;
+import java.sql.Statement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,7 @@ public class TestFilm {
      * Initialise les tables Personne et Film et les peuple avec les tuples de test avant chaque test
      */
     @BeforeEach
-    public void setUp() throws SQLException {
+    public void setUp() throws SQLException, RealisateurAbsentException {
         DBConnection.setNomDB("testpersonne");
 
         // refais les tables dans le bon ordre
@@ -134,7 +135,7 @@ public class TestFilm {
      * verifie que save() insère un nouveau film id = -1 et met à jour son id auto-incrémente
      */
     @Test
-    public void testSaveNew() throws SQLException {
+    public void testSaveNew() throws SQLException, RealisateurAbsentException {
         //Init
         Personne fincher = Personne.findById(4);
         assertNotNull(fincher);
@@ -156,7 +157,7 @@ public class TestFilm {
      * Vérifie que save() met à jour un film existant (id != -1).
      */
     @Test
-    public void testSaveUpdate() throws SQLException {
+    public void testSaveUpdate() throws SQLException, RealisateurAbsentException {
         //Init
         Film f = Film.findById(1);
         assertNotNull(f);
@@ -206,5 +207,52 @@ public class TestFilm {
 
         assertEquals(-1, f.getId());
         assertNotNull(Film.findById(1));
+    }
+
+    /**
+     * verif que save() lève RealisateurAbsentException si le réalisateur n'est pas en base id=-1.
+     */
+    @Test
+    public void testSaveRealisateurHorsBase() {
+        //Init la personne est hors bd
+        Personne nolan = new Personne("Nolan", "Christopher");
+        Film f = new Film("Inception", nolan);
+
+        //action et Assert
+        assertThrows(RealisateurAbsentException.class, f::save,
+                "save() doit lever RealisateurAbsentException lorsque id_real vaut -1");
+        assertEquals(-1, f.getId(), "L'id du film doit rester à -1 en cas d'échec");
+    }
+
+    /**
+     * Vérifie que save() lève RealisateurAbsentException si le réalisateur passé au constructeur est null.
+     */
+    @Test
+    public void testSaveRealisateurNull() {
+        Film f = new Film("Sans realisateur", null);
+
+        assertThrows(RealisateurAbsentException.class, f::save,
+                "save() doit lever RealisateurAbsentException lorsque le réalisateur est null");
+        assertEquals(-1, f.getId());
+    }
+
+    /**
+     * verif que la mise à jour update via save() leve aussi RealisateurAbsentException si id  du reali vaut -1.
+     */
+    @Test
+    public void testUpdateRealisateurAbsent() throws SQLException {
+        //Init
+        try (Statement stmt = DBConnection.getConnection().createStatement()) {
+            stmt.executeUpdate("INSERT INTO Film (titre, id_rea) VALUES ('Film orphelin', NULL);");
+        }
+        Film f = Film.findById(8);
+        assertNotNull(f);
+        assertEquals(-1, f.getIdReal());
+
+        f.setTitre("Nouveau titre");
+
+        //Action & Assert
+        assertThrows(RealisateurAbsentException.class, f::save,
+                "update() via save() doit lever RealisateurAbsentException lorsque id_real vaut -1");
     }
 }

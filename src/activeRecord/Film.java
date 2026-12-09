@@ -153,11 +153,12 @@ public class Film {
     }
 
     /**
-     * Sauvegarde l'objet Film courant dans la table Film
+     * Sauv l'objet Film courant dans la table Film
      *
      * @throws SQLException en cas d'erreur SQL
+     * @throws RealisateurAbsentException si id vaut -1
      */
-    public void save() throws SQLException {
+    public void save() throws SQLException, RealisateurAbsentException {
         if (this.id == -1) {
             saveNew();
         } else {
@@ -169,8 +170,13 @@ public class Film {
      * Ins un nouveau film dans la table Film et met à jour son id auto-incrémenté
      *
      * @throws SQLException en cas d'erreur SQL
+     * @throws RealisateurAbsentException si id vaut -1
      */
-    private void saveNew() throws SQLException {
+    private void saveNew() throws SQLException, RealisateurAbsentException {
+        if (this.id_real == -1) {
+            throw new RealisateurAbsentException("Impossible de sauvegarder le film : réalisateur absent de la base (id_real == -1).");
+        }
+
         //Init
         Connection connect = DBConnection.getConnection();
 
@@ -195,8 +201,13 @@ public class Film {
      * met à jour le tuple existant correspondant au film courant
      *
      * @throws SQLException en cas d'erreur SQL
+     * @throws RealisateurAbsentException si id vaut -1
      */
-    private void update() throws SQLException {
+    private void update() throws SQLException, RealisateurAbsentException {
+        if (this.id_real == -1) {
+            throw new RealisateurAbsentException("Impossible de mettre à jour le film : realisateur absent de la bd id = -1");
+        }
+
         //init
         Connection connect = DBConnection.getConnection();
 
