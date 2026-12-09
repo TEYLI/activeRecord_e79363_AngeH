@@ -67,6 +67,36 @@ public class Personne {
         return personnes;
     }
 
+    /**
+     * Retourne l'objet Personne correspondant au tuple avec l'id passé en param,
+     * ou null si aucun 
+     *
+     * @param id l'identifiant recherché
+     * @return la Personne trouvée ou null si inexistante
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public static Personne findById(int id) throws SQLException {
+        //init
+        Connection connect = DBConnection.getConnection();
+
+        //Requete
+        String sql = "SELECT * FROM Personne WHERE id = ?;";
+
+        //Action
+        try (PreparedStatement prep = connect.prepareStatement(sql)) {
+            prep.setInt(1, id);
+            try (ResultSet rs = prep.executeQuery()) {
+                if (rs.next()) {
+                    int idRes = rs.getInt("id");
+                    String nom = rs.getString("nom");
+                    String prenom = rs.getString("prenom");
+                    return new Personne(idRes, nom, prenom);
+                }
+            }
+        }
+        return null;
+    }
+
     //Methode et getteur
     public int getId() {
         return id;

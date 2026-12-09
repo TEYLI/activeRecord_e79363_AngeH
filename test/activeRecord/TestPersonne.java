@@ -45,4 +45,31 @@ public class TestPersonne {
         assertEquals("Fincher", personnes.get(3).getNom());
         assertEquals("David", personnes.get(3).getPrenom());
     }
+
+    /**
+     * verifie que findById() retourne bien la personne correspondant à un id existant
+     */
+    @Test
+    public void testFindByIdExistant() throws SQLException {
+        Personne p1 = Personne.findById(1);
+        assertNotNull(p1, "La personne d'id 1 doit exister");
+        assertEquals(1, p1.getId());
+        assertEquals("Spielberg", p1.getNom());
+        assertEquals("Steven", p1.getPrenom());
+
+        Personne p2 = Personne.findById(2);
+        assertNotNull(p2, "La personne d'id 2 doit exister");
+        assertEquals(2, p2.getId());
+        assertEquals("Scott", p2.getNom());
+        assertEquals("Ridley", p2.getPrenom());
+    }
+
+    /**
+     * verifie que findById() retourne null lorsqu'aucune personne ne correspond à l'id
+     */
+    @Test
+    public void testFindByIdInexistant() throws SQLException {
+        assertNull(Personne.findById(999), "Un id inexistant doit retourner null");
+        assertNull(Personne.findById(-1), "L'id -1 doit retourner null");
+    }
 }
