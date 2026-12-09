@@ -173,6 +173,28 @@ public class Personne {
     }
 
     /**
+     * supprime la personne courante de la table Personne, remet son id à -1
+     *
+     * @throws SQLException en cas d'erreur SQL
+     */
+    public void delete() throws SQLException {
+        if (this.id != -1) {
+            //Init
+            Connection connect = DBConnection.getConnection();
+
+            //Requete
+            String sql = "DELETE FROM Personne WHERE id = ?;";
+
+            //Action
+            try (PreparedStatement prep = connect.prepareStatement(sql)) {
+                prep.setInt(1, this.id);
+                prep.executeUpdate();
+            }
+            this.id = -1;
+        }
+    }
+
+    /**
      * sauvegarde l'objet Personne courant dans la base de donnee
      *
      * @throws SQLException en cas d'erreur SQL

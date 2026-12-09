@@ -1,6 +1,7 @@
 package activeRecord;
 
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +20,10 @@ public class TestPersonne {
     @BeforeEach
     public void setUp() throws SQLException {
         DBConnection.setNomDB("testpersonne");
+        // supprime la table Film résiduelle éventuelle (clé étrangère sur Personne)
+        try (Statement stmt = DBConnection.getConnection().createStatement()) {
+            stmt.executeUpdate("DROP TABLE IF EXISTS Film;");
+        }
         //init table
         Personne.deleteTable();
         Personne.createTable();
@@ -128,5 +133,44 @@ public class TestPersonne {
         //Asserts
         assertNotNull(result, "La liste retournée ne doit pas être nulle");
         assertTrue(result.isEmpty(), "La liste doit être vide pour un nom inexistant");
+    }
+
+    /**
+     * verifie que delete() supprime bien le tuple en base,remet l'id de l'objet à -1
+     */
+    @Test
+    public void testDeleteExistant() throws SQLException {
+        //Init
+        Personne p1 = Personne.findById(1);
+        assertNotNull(p1, "La personne d'id 1 doit exister avant suppression");
+
+        //Action
+        p1.delete();
+
+        //Asserts
+        assertEquals(-1, p1.getId(), "L'id doit être remis à -1 après delete()");
+        assertNull(Personne.findById(1), "La personne supprimée ne doit plus être en base");
+        assertEquals(3, Personne.findAll().size(), "Il ne doit rester que 3 personnes en base");
+
+        // Un second appel à delete() sur l'objet déjà supprimé (id == -1) ne doit rien modifier
+        p1.delete();
+        assertEquals(-1, p1.getId());
+        assertEquals(3, Personne.findAll().size());
+    }
+
+    /**
+     * Vérifie que delete() sur une personne non présente en base (id == -1) ne modifie pas la table
+     */
+    @Test
+    public void testDeleteNonSauvegarde() throws SQLException {
+        //Init
+        Personne p = new Personne("Nolan", "Christopher");
+
+        //Action
+        p.delete();
+
+        //Asserts
+        assertEquals(-1, p.getId(), "L'id doit rester à -1");
+        assertEquals(4, Personne.findAll().size(), "La table doit toujours contenir les 4 personnes");
     }
 }
