@@ -319,4 +319,95 @@ public class TestFilm {
         assertNotNull(filmsNull);
         assertTrue(filmsNull.isEmpty());
     }
+
+    /**
+     * verifie le comportement d'un Film construit à partir d'une Personne hors base
+     * puis après sauvegarde de cette Personne
+     */
+    @Test
+    public void testInteractionPersonneHorsBasePuisSauvegardee() throws SQLException, RealisateurAbsentException {
+        //Init 
+        Personne nolan = new Personne("Nolan", "Christopher");
+        Film filmAvantSave = new Film("Inception", nolan);
+
+        //Asserts avant sauvegarde de la personne
+        assertEquals(-1, filmAvantSave.getIdReal());
+        assertNull(filmAvantSave.getRealisateur());
+        try {
+            filmAvantSave.save();
+            fail("save() doit lever RealisateurAbsentException pour un réalisateur hors base");
+        } catch (RealisateurAbsentException e) {
+            // Comportement attendu
+        }
+
+        // Sauvegarde de la personne en base
+        nolan.save();
+        assertTrue(nolan.getId() > 0);
+
+        try {
+            filmAvantSave.save();
+            fail("Le film construit avant la sauvegarde de la personne garde id_real == -1");
+        } catch (RealisateurAbsentException e) {
+            // Comportement attendu
+        }
+
+        // Un nouveau film construit après nolan.save() peut bien être sauvegardé
+        Film filmApresSave = new Film("Interstellar", nolan);
+        filmApresSave.save();
+        assertTrue(filmApresSave.getId() > 0);
+
+        Personne real = filmApresSave.getRealisateur();
+        assertNotNull(real);
+        assertEquals(nolan.getId(), real.getId());
+        assertEquals("Nolan", real.getNom());
+        assertEquals("Christopher", real.getPrenom());
+    }
+
+    /**
+     * verifie que la suppression d'un Film ne supprime pas son réalisateur de la table Personne (Q12.4).
+     */
+    @Test
+    public void testInteractionDeleteFilmConservePersonne() throws SQLException {
+        //Init
+        Film f = Film.findById(7);
+        assertNotNull(f);
+
+        //Action
+        f.delete();
+
+        //Asserts
+        assertNull(Film.findById(7), "Le film doit être supprimé");
+        Personne kubrick = Personne.findById(3);
+        assertNotNull(kubrick, "Le réalisateur doit rester présent dans la table Personne");
+        assertTrue(Film.findByRealisateur(kubrick).isEmpty(), "Kubrick ne doit plus avoir de film");
+    }
+
+    /**
+     * verif l'interaction de clé étrangère lors de la suppression d'une Personne
+     * qui possède encore des films, puis après suppression de ses films (Q12.4).
+     */
+    @Test
+    public void testInteractionDeletePersonneAvecFilms() throws SQLException {
+        //Init : Spielberg id 1 a 2 films en base
+        Personne spielberg = Personne.findById(1);
+        assertNotNull(spielberg);
+
+        // Tant que ses films existent la contrainte de clé étrangère empêche la suppression
+        try {
+            spielberg.delete();
+            fail("Supprimer une personne référencée par des films doit lever une SQLException");
+        } catch (SQLException e) {
+            // Comportement attendu : contrainte de clé étrangère
+            assertEquals(1, spielberg.getId(), "L'id ne doit pas être remis à -1 en cas d'échec SQL");
+        }
+
+        // Après suppression de tous ses films la suppression de la personne réussit
+        for (Film f : Film.findByRealisateur(spielberg)) {
+            f.delete();
+        }
+        spielberg.delete();
+
+        assertEquals(-1, spielberg.getId());
+        assertNull(Personne.findById(1), "La personne doit être supprimée une fois ses films supprimés");
+    }
 }
